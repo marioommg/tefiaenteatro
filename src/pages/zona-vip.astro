@@ -570,15 +570,31 @@ const pageDescription =
         const $ = (id) => document.getElementById(id);
 
         async function checkSession() {
-          if (new URLSearchParams(window.location.search).has("stay")) return;
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.has("stay")) return;
+          const rawRedirect = urlParams.get("redirect") || "/zona-vip/contenido/";
+          const redirectUrl =
+            rawRedirect.startsWith("/zona-vip/") && !rawRedirect.startsWith("//")
+              ? rawRedirect
+              : "/zona-vip/contenido/";
+          const loopKey = "vip_redirect_ts";
           try {
-            const res = await fetch("/zona-vip/contenido/", {
+            const lastRedirectTs = Number(sessionStorage.getItem(loopKey) || "0");
+            if (urlParams.has("redirect") && Date.now() - lastRedirectTs < 10000) {
+              return;
+            }
+          } catch (_) {}
+          try {
+            const separator = redirectUrl.includes("?") ? "&" : "?";
+            const res = await fetch(redirectUrl + separator + "_cb=" + Date.now(), {
               method: "HEAD",
               credentials: "include",
+              cache: "no-store",
             });
             if (res.ok) {
-              const urlParams = new URLSearchParams(window.location.search);
-              const redirectUrl = urlParams.get("redirect") || "/zona-vip/contenido/";
+              try {
+                sessionStorage.setItem(loopKey, String(Date.now()));
+              } catch (_) {}
               window.location.replace(redirectUrl);
             }
           } catch (_) {}
