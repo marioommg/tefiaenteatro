@@ -248,7 +248,7 @@ if (functionExists) {
   );
   console.log("🔧  Actualizando configuración...");
   run(
-    `aws lambda update-function-configuration --function-name ${FUNCTION_NAME} --runtime nodejs22.x --handler index.handler --timeout 15 --memory-size 128 --environment "${envVars}" --region ${REGION} --profile ${PROFILE} --no-cli-pager`
+    `aws lambda update-function-configuration --function-name ${FUNCTION_NAME} --runtime nodejs24.x --handler index.handler --timeout 15 --memory-size 128 --environment "${envVars}" --region ${REGION} --profile ${PROFILE} --no-cli-pager`
   );
   run(
     `aws lambda wait function-updated --function-name ${FUNCTION_NAME} --region ${REGION} --profile ${PROFILE}`
@@ -259,7 +259,7 @@ if (functionExists) {
     [
       `aws lambda create-function`,
       `--function-name ${FUNCTION_NAME}`,
-      `--runtime nodejs22.x`,
+      `--runtime nodejs24.x`,
       `--role ${DEFAULT_ROLE_ARN}`,
       `--handler index.handler`,
       `--zip-file fileb://${ZIP_PATH.replace(/\\/g, "/")}`,
